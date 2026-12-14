@@ -1,0 +1,62 @@
+{
+  "name": "vellum",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Zero-dependency WebGPU 2D infinite canvas & live node shader engine with WGSL compute culling, drawIndirect, analytic shadows, 1600% Retina typography, and Hybrid DOM editing.",
+  "homepage": "https://vellum.selena.ink",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ieuforu/vellum.git"
+  },
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "rsbuild",
+    "build": "pnpm typecheck && rsbuild build",
+    "preview": "rsbuild preview",
+    "typecheck": "tsc --noEmit",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "oxlint --deny-warnings",
+    "test": "rstest",
+    "test:watch": "rstest --watch",
+    "check": "pnpm fmt:check && pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@rsbuild/core": "^2.3.10",
+    "@rsbuild/plugin-react": "^2.1.1",
+    "@rsbuild/plugin-tailwindcss": "^2.0.5",
+    "@rstest/adapter-rsbuild": "^0.12.6",
+    "@rstest/core": "^0.12.6",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@webgpu/types": "^0.1.74",
+    "happy-dom": "^20.8.3",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  },
+  "browserslist": [
+    "chrome >= 123",
+    "edge >= 123",
+    "firefox >= 124",
+    "safari >= 17.5"
+  ],
+  "engines": {
+    "node": "^22.18.0 || >=24.12.0"
+  },
+  "packageManager": "pnpm@12.29.0"
+}

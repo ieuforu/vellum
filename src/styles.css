@@ -1,0 +1,193 @@
+@import 'tailwindcss';
+
+@custom-variant dark {
+  &:where(
+    :root:has(> head > meta[name='color-scheme'][content='dark']),
+    :root:has(> head > meta[name='color-scheme'][content='dark']) *
+  ) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not(:has(> head > meta[name='color-scheme'][content='light'])),
+      :root:not(:has(> head > meta[name='color-scheme'][content='light'])) *
+    ) {
+      @slot;
+    }
+  }
+}
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
+  /* -------------------------------------------------------------------------
+   * Vellum Design System: Monochrome Drafting Graphite + Quiet Cobalt Ring
+   * ------------------------------------------------------------------------- */
+  --radius: 0.625rem;
+
+  /* 3-level neutral surface hierarchy */
+  --background: light-dark(#f6f7f8, #0b0d10);
+  --card: light-dark(#ffffff, #14171c);
+  --popover: light-dark(#ffffff, #151920);
+  --muted: light-dark(#f0f2f4, #1b2028);
+  --secondary: light-dark(#eef0f3, #1e242d);
+  --accent: light-dark(#e7eaee, #242b35);
+
+  /* 2-level ink hierarchy */
+  --foreground: light-dark(#111418, #eef1f5);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: light-dark(#1c2127, #dce2ea);
+  --accent-foreground: var(--foreground);
+  --muted-foreground: light-dark(#646e7a, #8994a2);
+
+  /* Near-invisible hairlines */
+  --border: light-dark(rgb(15 23 42 / 0.065), rgb(255 255 255 / 0.08));
+  --input: light-dark(rgb(15 23 42 / 0.11), rgb(255 255 255 / 0.12));
+
+  /* Primary CTA ink */
+  --primary: light-dark(#14171c, #f1f4f8);
+  --primary-foreground: light-dark(#ffffff, #0c0e12);
+  --primary-hover: light-dark(#242933, #dfe5ec);
+
+  /* Monochrome graphite brand accent (clean switches & toggles) */
+  --brand: light-dark(#181c22, #e6ebf2);
+  --brand-foreground: light-dark(#ffffff, #0c0e12);
+  --brand-soft: light-dark(rgb(15 23 42 / 0.07), rgb(255 255 255 / 0.11));
+  --brand-text: light-dark(#111418, #f3f6fa);
+  --ring: light-dark(#2563eb, #60a5fa);
+
+  /* Functional semantics */
+  --destructive: light-dark(#dc2626, #f87171);
+  --destructive-foreground: light-dark(#ffffff, #1b0606);
+  --destructive-soft: light-dark(rgb(220 38 38 / 0.09), rgb(248 113 113 / 0.14));
+  --success: light-dark(#059669, #34d399);
+  --success-foreground: light-dark(#ffffff, #041d14);
+  --success-soft: light-dark(rgb(5 150 105 / 0.1), rgb(52 211 153 / 0.14));
+
+  /* Tactile elevation */
+  --elevation-control: 0 1px 2px light-dark(rgb(0 0 0 / 0.05), rgb(0 0 0 / 0.4));
+  --elevation-primary:
+    inset 0 1px 0 light-dark(rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.8)),
+    0 1px 2px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5));
+  --elevation-input: inset 0 1px 1.5px rgb(0 0 0 / 0.03);
+  --elevation-card: 0 1px 2px rgb(0 0 0 / 0.03), 0 4px 12px rgb(0 0 0 / 0.025);
+  --elevation-overlay: 0 4px 16px rgb(12 20 17 / 0.08), 0 1px 3px rgb(12 20 17 / 0.06);
+
+  @media (prefers-color-scheme: dark) {
+    &:not(:has(> head > meta[name='color-scheme'][content='light'])) {
+      --elevation-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
+      --elevation-card: 0 1px 3px rgb(0 0 0 / 0.42);
+      --elevation-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+    }
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    --elevation-input: inset 0 1px 2px rgb(0 0 0 / 0.25);
+    --elevation-card: 0 1px 3px rgb(0 0 0 / 0.42);
+    --elevation-overlay: 0 10px 30px rgb(0 0 0 / 0.55), 0 2px 6px rgb(0 0 0 / 0.4);
+  }
+}
+
+@theme inline {
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif, sans-serif;
+  --font-serif: 'Iowan Old Style', Baskerville, Georgia, serif;
+  --font-mono: 'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace;
+
+  --radius-sm: max(0px, calc(var(--radius) - 0.25rem));
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.35);
+  --radius-xl: calc(var(--radius) * 1.8);
+
+  --shadow-control: var(--elevation-control);
+  --shadow-primary: var(--elevation-primary);
+  --shadow-input: var(--elevation-input);
+  --shadow-card: var(--elevation-card);
+  --shadow-overlay: var(--elevation-overlay);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-soft: var(--success-soft);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    min-inline-size: 320px;
+    line-height: 1.5;
+    overflow: hidden;
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+
+  #root {
+    min-block-size: 100svh;
+    isolation: isolate;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-soft);
+    color: var(--color-foreground);
+  }
+}
+
+/* Keep View Transitions scoped to opted-in elements so inputs & controls stay live. */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

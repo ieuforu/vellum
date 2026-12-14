@@ -1,0 +1,21 @@
+{
+  "skills": {
+    "rsbuild-best-practices": {
+      "commit": "0d363c333959d2aefd6a9bdbd04f73353c7a753c",
+      "computedHash": "dce08fd21a5a49c8e2ba9e3d9b621aac83ce48d317cd20a00ed133b8742e7a90",
+      "installMode": "copy",
+      "skillPath": "skills/rsbuild-best-practices/SKILL.md",
+      "source": "rstackjs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "installMode": "copy",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

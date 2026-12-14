@@ -1,0 +1,369 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript", "oxc"],
+  "jsPlugins": ["./oxlint-ds-plugin.mjs"],
+  "env": {
+    "browser": true
+  },
+  "categories": {
+    "correctness": "error"
+  },
+  "ignorePatterns": ["dist", ".agents"],
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["error", { "allowConstantExport": true }],
+    "react/no-deriving-state-in-effects": "error",
+    "react/no-array-index-key": "error",
+    "react/jsx-no-constructed-context-values": "error",
+    "react/no-object-type-as-default-prop": "error",
+    "react/button-has-type": "error",
+    "react/no-danger": "error",
+    "typescript/no-explicit-any": "error",
+    "ds/no-restyle": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/features/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "../../..",
+                  "../../../**"
+                ],
+                "message": "Features may not depend on app or another feature. Keep same-feature imports relative and promote shared domain code when a second feature needs it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/*/*/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Features may not depend on app or another feature. Use #/* across module boundaries and keep relative imports inside the same feature."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/features/*/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "..",
+                  "../**"
+                ],
+                "message": "Features may not depend on app or another feature. Use #/* across module boundaries and keep relative imports inside the same feature."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/ui/**/*.{ts,tsx}"],
+      "rules": {
+        "react/only-export-components": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Shared UI primitives may not depend on application or feature code. Use #/* for cross-boundary imports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/ui/*.{ts,tsx}"],
+      "rules": {
+        "react/only-export-components": "off",
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "..",
+                  "../**"
+                ],
+                "message": "Shared UI primitives may not depend on application or feature code. Use #/* for cross-boundary imports."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/lib/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Infrastructure may not depend on application, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/lib/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "..",
+                  "../**"
+                ],
+                "message": "Infrastructure may not depend on application, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "../../..",
+                  "../../../**"
+                ],
+                "message": "Shared domain rules must stay framework-neutral and may not depend on React, application, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/*/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "../..",
+                  "../../**"
+                ],
+                "message": "Shared domain rules must stay framework-neutral and may not depend on React, application, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**",
+                  "..",
+                  "../**"
+                ],
+                "message": "Shared domain rules must stay framework-neutral and may not depend on React, application, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/engine/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react",
+                  "react/**",
+                  "react-dom",
+                  "react-dom/**",
+                  "#/app",
+                  "#/app/**",
+                  "#/features",
+                  "#/features/**",
+                  "#/components",
+                  "#/components/**",
+                  "**/app",
+                  "**/app/**",
+                  "**/features",
+                  "**/features/**",
+                  "**/components",
+                  "**/components/**"
+                ],
+                "message": "Canvas engine core must stay 100% framework-neutral and may not depend on React, app, feature, or UI code."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    }
+  ]
+}

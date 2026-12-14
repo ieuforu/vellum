@@ -1,0 +1,79 @@
+.viewport {
+  position: fixed;
+  z-index: 60;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.25rem;
+  inline-size: min(22.5rem, calc(100vw - 2rem));
+  outline: none;
+}
+
+.root {
+  --gap: 0.625rem;
+  --peek: 0.75rem;
+  --scale: calc(max(0, 1 - (var(--toast-index) * 0.06)));
+  --shrink: calc(1 - var(--scale));
+  --offset-y: calc(
+    var(--toast-offset-y, 0px) * -1 + (var(--toast-index) * var(--gap) * -1) +
+      var(--toast-swipe-movement-y, 0px)
+  );
+
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  inline-size: 100%;
+  z-index: calc(100 - var(--toast-index));
+  transform-origin: bottom center;
+  transform: translateX(var(--toast-swipe-movement-x, 0px))
+    translateY(
+      calc(
+        var(--toast-swipe-movement-y, 0px) - (var(--toast-index) * var(--peek)) -
+          (var(--shrink) * 100%)
+      )
+    )
+    scale(var(--scale));
+  opacity: 1;
+  user-select: none;
+}
+
+.root[data-expanded] {
+  transform: translateX(var(--toast-swipe-movement-x, 0px)) translateY(var(--offset-y));
+}
+
+.root[data-limited] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.root[data-swiping] {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease-out;
+  }
+
+  .root[data-starting-style] {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+
+  .root[data-ending-style] {
+    opacity: 0;
+  }
+
+  .root[data-ending-style]:not([data-swipe-direction]) {
+    transform: translateY(110%);
+  }
+
+  .root[data-ending-style][data-swipe-direction='right'] {
+    transform: translateX(calc(var(--toast-swipe-movement-x, 0px) + 120%))
+      translateY(var(--offset-y));
+  }
+
+  .root[data-ending-style][data-swipe-direction='down'] {
+    transform: translateY(calc(var(--toast-swipe-movement-y, 0px) + 120%));
+  }
+}

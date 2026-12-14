@@ -1,0 +1,16 @@
+{
+  "js/ts.tsdk.path": "node_modules/typescript",
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "oxc.enable.oxfmt": true,
+  "tailwindCSS.classFunctions": ["cn", "cva"],
+  "tailwindCSS.includeLanguages": {
+    "typescript": "html",
+    "typescriptreact": "html"
+  },
+  "editor.quickSuggestions": {
+    "strings": "on"
+  },
+  "js/ts.updateImportsOnFileMove.enabled": "always"
+}
