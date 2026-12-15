@@ -23,19 +23,29 @@ export default defineConfig({
   },
   html: {
     title: 'Vellum — 100k-Node WebGPU Infinite Canvas & WGSL Shader Engine',
-    favicon: './public/favicon.png',
+    favicon: './public/favicon.svg',
+    appIcon: {
+      name: 'Vellum',
+      icons: [{ src: './public/favicon.png', size: 180 }],
+    },
     meta: {
       'color-scheme': 'light dark',
       description:
         'Zero-dependency WebGPU 2D infinite canvas & live WGSL node shader engine. 100,000 nodes at 120fps with GPU compute culling, drawIndirect, analytic SDF shadows, and Hybrid DOM editing.',
-      'og:type': 'website',
-      'og:url': 'https://vellum.selena.ink/',
-      'og:title': 'Vellum — 100,000 nodes at 120fps, written straight to WebGPU',
-      'og:description':
-        'Zero-dependency WebGPU 2D infinite canvas with GPU compute culling, zero-copy VRAM WGSL shader graphs, and 1600% Retina typography.',
-      'og:image': 'https://vellum.selena.ink/og.png',
-      'og:image:width': '1200',
-      'og:image:height': '630',
+      'og:type': { property: 'og:type', content: 'website' },
+      'og:url': { property: 'og:url', content: 'https://vellum.selena.ink/' },
+      'og:title': {
+        property: 'og:title',
+        content: 'Vellum — 100,000 nodes at 120fps, written straight to WebGPU',
+      },
+      'og:description': {
+        property: 'og:description',
+        content:
+          'Zero-dependency WebGPU 2D infinite canvas with GPU compute culling, zero-copy VRAM WGSL shader graphs, and 1600% Retina typography.',
+      },
+      'og:image': { property: 'og:image', content: 'https://vellum.selena.ink/og.png' },
+      'og:image:width': { property: 'og:image:width', content: '1200' },
+      'og:image:height': { property: 'og:image:height', content: '630' },
       'twitter:card': 'summary_large_image',
       'twitter:title': 'Vellum — 100,000 nodes at 120fps, written straight to WebGPU',
       'twitter:description':
