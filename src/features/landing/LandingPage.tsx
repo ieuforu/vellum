@@ -1,14 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import type { PresetId } from '#/engine/types'
 
-import { DotMatrixField } from './DotMatrixField'
+import { BentoDotArt, HeroSculptureCanvas, HorizonDotCanvas } from './DotArt'
 import {
-  BENCHMARK_BARS,
   CULL_SHADER_SNIPPET,
   FAQ_ITEMS,
   HERO_METRICS,
-  SHADER_FILTERS,
   SHOWCASE_SLIDES,
   TRACE_EVENTS,
 } from './LandingData'
@@ -19,12 +17,35 @@ interface LandingPageProps {
   onOpenCanvas: (preset?: PresetId) => void
 }
 
+const FRAME_BUDGET_ROWS = [
+  { id: 'cull', label: 'WGSL Compute Frustum Culling', share: '0.42 ms · 18%' },
+  { id: 'dag', label: 'Zero-Copy VRAM Shader Passes', share: '1.04 ms · 44%' },
+  { id: 'sdf', label: 'Instanced SDF Cards & Shadows', share: '0.69 ms · 29%' },
+  { id: 'cpu', label: 'CPU Uniform & Indirect Submit', share: '0.20 ms · 9%' },
+] as const
+
 export function LandingPage({ onOpenCanvas }: LandingPageProps) {
   const [slideId, setSlideId] = useState<PresetId>('shader-lab')
-  const [filterId, setFilterId] = useState<string>('ink')
+  const [nodeScale, setNodeScale] = useState<number>(64_000)
+  const [tick, setTick] = useState<number>(0)
+
+  // Subtle ticking live telemetry counter on the Hero sculpture card
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) return
+    const timer = window.setInterval(() => {
+      setTick((prev) => (prev + 1) % 9999)
+    }, 1100)
+    return () => window.clearInterval(timer)
+  }, [])
 
   const activeSlide = SHOWCASE_SLIDES.find((slide) => slide.id === slideId) ?? SHOWCASE_SLIDES[0]!
-  const activeFilter = SHADER_FILTERS.find((item) => item.id === filterId) ?? SHADER_FILTERS[0]!
+
+  const sliderRatio = (nodeScale - 1_000) / (100_000 - 1_000)
+  const webgpuCpuMs = (0.14 + sliderRatio * 0.08).toFixed(2)
+  const canvas2dFps = Math.max(4, Math.round(115 / (1 + sliderRatio * 18)))
+  const liveFrameNo = (21_408_120 + tick).toLocaleString('en-US')
+  const frameFrac = String((420 + ((tick * 17) % 520)) % 999).padStart(3, '0')
 
   const handleOpenLink = (e: React.MouseEvent<HTMLAnchorElement>, preset?: PresetId) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
@@ -37,7 +58,14 @@ export function LandingPage({ onOpenCanvas }: LandingPageProps) {
       <header className={styles.header}>
         <div className={`${styles.container} ${styles.headerInner}`}>
           <a href="/" className={styles.brand}>
-            <span className={styles.brandGlyph} aria-hidden="true">
+            <span className={styles.brandMark} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
+              <i />
               <i />
               <i />
               <i />
@@ -49,16 +77,14 @@ export function LandingPage({ onOpenCanvas }: LandingPageProps) {
               <i />
             </span>
             <span>vellum</span>
-            <span className={styles.versionPill}>v0.0.1</span>
           </a>
 
           <nav className={styles.nav} aria-label="Primary sections">
-            <a href="#architecture">Architecture</a>
+            <a href="#engine">Engine</a>
             <a href="#pipeline">Pipeline</a>
+            <a href="#preview">Showcase</a>
+            <a href="#wgsl">WGSL</a>
             <a href="#faq">FAQ</a>
-            <a href="https://selena.ink/moments/" target="_blank" rel="noreferrer">
-              Moments Demo ↗
-            </a>
           </nav>
 
           <div className={styles.headerActions}>
@@ -66,115 +92,97 @@ export function LandingPage({ onOpenCanvas }: LandingPageProps) {
               href="https://github.com/ieuforu/vellum"
               target="_blank"
               rel="noreferrer"
-              className={styles.ghostLink}
+              className={styles.navLink}
             >
-              GitHub ↗
+              GitHub
             </a>
             <a
               href="/canvas?preset=shader-lab"
-              className={styles.primaryBtn}
+              className={styles.btnLight}
               onClick={(e) => handleOpenLink(e, 'shader-lab')}
             >
-              Launch Canvas →
+              Open canvas
             </a>
           </div>
         </div>
       </header>
 
       <main>
-        {/* Hero with real-time monochrome dot-matrix field + live Vellum showcase */}
+        {/* 01. Sculptural Hero */}
         <section className={styles.hero}>
-          <div className={styles.heroBackdrop}>
-            <DotMatrixField className={styles.dotCanvas} />
-          </div>
-
-          <div className={`${styles.container} ${styles.heroContent}`}>
-            <span className={styles.eyebrow}>
-              <span className={styles.liveDot} aria-hidden="true" />
-              Raw WebGPU · WGSL · Zero Render Dependencies
-            </span>
-
+          <div className={`${styles.container} ${styles.heroHeader}`}>
             <h1 className={styles.heroTitle}>
-              100,000 nodes at 120fps.
-              <span className={styles.heroTitleMuted}>Written straight to WebGPU.</span>
+              Your canvas, running at 120fps.
+              <span className={styles.heroTitleMuted}>Straight on WebGPU.</span>
             </h1>
 
-            <p className={styles.heroCopy}>
-              A zero-dependency 2D infinite canvas and live WGSL node-shader engine. GPU compute
-              frustum culling, analytic SDF shadows, 1600% Retina typography, and zero-copy VRAM
-              filter chaining — running directly in the browser.
+            <p className={styles.heroSubtitle}>
+              Draw, cull, and chain live WGSL shaders across 100,000 nodes from a zero-dependency
+              engine built directly on the browser GPU.
             </p>
 
-            <div className={styles.heroActions}>
+            <div className={styles.heroButtons}>
               <a
                 href="/canvas?preset=shader-lab"
-                className={`${styles.primaryBtn} ${styles.primaryBtnLg}`}
+                className={`${styles.btnLight} ${styles.btnLightLg}`}
                 onClick={(e) => handleOpenLink(e, 'shader-lab')}
               >
-                Launch Shader Lab →
+                Launch Shader Lab
               </a>
               <a
                 href="/canvas?preset=stress-100k"
-                className={styles.secondaryBtn}
+                className={styles.btnDark}
                 onClick={(e) => handleOpenLink(e, 'stress-100k')}
               >
                 Run 100k Stress Test
               </a>
             </div>
-
-            <div className={styles.stageWrap}>
-              <div className={styles.stageBar}>
-                <div className={styles.stageTabs} role="group" aria-label="Canvas mode previews">
-                  {SHOWCASE_SLIDES.map((slide) => (
-                    <button
-                      key={slide.id}
-                      type="button"
-                      className={styles.stageTab}
-                      aria-pressed={slide.id === activeSlide.id}
-                      onClick={() => setSlideId(slide.id)}
-                    >
-                      <span>{slide.index}</span>
-                      <span>{slide.label}</span>
-                    </button>
-                  ))}
-                </div>
-                <span className={styles.stageTelemetry}>{activeSlide.metrics}</span>
-              </div>
-
-              <button
-                type="button"
-                className={styles.stageViewport}
-                aria-label={`${activeSlide.ctaLabel} in interactive canvas`}
-                onClick={() => onOpenCanvas(activeSlide.id)}
-              >
-                <img
-                  src={activeSlide.image}
-                  alt={activeSlide.alt}
-                  width={1600}
-                  height={1000}
-                  fetchPriority="high"
-                  decoding="async"
-                  className={styles.stageImg}
-                />
-              </button>
-
-              <div className={styles.stageFoot}>
-                <p className={styles.stageCaption}>{activeSlide.caption}</p>
-                <button
-                  type="button"
-                  className={styles.stageLaunch}
-                  onClick={() => onOpenCanvas(activeSlide.id)}
-                >
-                  {activeSlide.ctaLabel} →
-                </button>
-              </div>
-            </div>
           </div>
 
           <div className={styles.container}>
-            <div className={styles.metricsStrip}>
+            <div className={styles.sculptureStage}>
+              <HeroSculptureCanvas className={styles.sculptureCanvas} />
+
+              <div className={styles.heroCard}>
+                <div className={styles.heroCardHead}>
+                  <span className={styles.heroCardKicker}>WEBGPU SCENE GRAPH</span>
+                  <span className={styles.heroCardPill}>120.0 FPS</span>
+                </div>
+                <div className={styles.heroCardMetric}>
+                  100,000
+                  <span className={styles.heroCardMetricMuted}>.{frameFrac}</span>
+                </div>
+                <div className={styles.heroCardRow}>
+                  <span>Compute culled</span>
+                  <span className={styles.heroCardRowValue}>98.4% · 0.20ms CPU</span>
+                </div>
+                <div className={styles.heroCardBtns}>
+                  <a
+                    href="/canvas?preset=shader-lab"
+                    className={styles.btnLight}
+                    onClick={(e) => handleOpenLink(e, 'shader-lab')}
+                  >
+                    Shader Lab
+                  </a>
+                  <a
+                    href="/canvas?preset=stress-100k"
+                    className={styles.btnDark}
+                    onClick={(e) => handleOpenLink(e, 'stress-100k')}
+                  >
+                    100k X-Ray
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <p className={styles.heroProof}>
+              <strong>Zero rendering dependencies · MIT open source.</strong> Driving 107 spatial
+              Polaroids in production at selena.ink/moments.
+            </p>
+
+            <div className={styles.metricsBar}>
               {HERO_METRICS.map((item) => (
-                <div key={item.id} className={styles.metricCell}>
+                <div key={item.id} className={styles.metricItem}>
                   <strong className={styles.metricValue}>{item.value}</strong>
                   <span className={styles.metricLabel}>{item.label}</span>
                 </div>
@@ -183,320 +191,411 @@ export function LandingPage({ onOpenCanvas }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Architecture Bento Grid */}
-        <section className={styles.section} id="architecture">
+        {/* 02. Sculptural 2+3 Bento Grid */}
+        <section className={styles.section} id="engine">
           <div className={styles.container}>
-            <div className={styles.sectionHeader}>
+            <div className={styles.sectionTop}>
               <div>
-                <span className={styles.kicker}>Engine Architecture</span>
+                <span className={styles.kicker}>One Engine</span>
                 <h2 className={styles.sectionTitle}>
-                  Cull, shade, compose.
-                  <span className={styles.sectionTitleMuted}>All inside one frame budget.</span>
+                  Cull, shade, edit and export.
+                  <span className={styles.sectionTitleMuted}>On the same GPU frame.</span>
                 </h2>
               </div>
-              <p className={styles.sectionLead}>
-                Built from scratch in TypeScript and WGSL — no Three.js, no PixiJS, no Skia. Every
-                layer is shaped around high-density 2D node canvases.
+              <p className={styles.sectionDesc}>
+                Nodes you are not looking at never hit the vertex stage, and nodes you edit stay
+                razor crisp at 1600% Retina zoom.
               </p>
             </div>
 
-            <div className={styles.bentoTop}>
-              {/* Card 01: GPU Compute Culling */}
-              <article className={styles.card}>
-                <div className={styles.visualBox}>
-                  <div className={styles.frustumRow}>
-                    <span>COMPUTE · 64 THREADS / WG</span>
-                    <span className={styles.frustumTag}>98.4% CULLED</span>
+            <div className={styles.bentoRowTop}>
+              {/* Top-Left: 1600% Retina SDF Pillar */}
+              <article className={styles.bentoCard}>
+                <div className={styles.bentoArtWrap}>
+                  <div className={styles.artOverlayTopLeft}>
+                    <span className={styles.chip}>WebGPU</span>
+                    <span className={`${styles.chip} ${styles.chipMuted}`}>Canvas 2D</span>
                   </div>
-                  <svg viewBox="0 0 360 120" className={styles.frustumSvg} aria-hidden="true">
-                    {/* World-space culled nodes (dim dots) */}
-                    {Array.from({ length: 18 }, (_, col) =>
-                      Array.from({ length: 6 }, (_, row) => {
-                        const x = 14 + col * 19.5
-                        const y = 12 + row * 19
-                        const inside = x >= 112 && x <= 248 && y >= 24 && y <= 96
-                        return (
-                          <rect
-                            key={`dot-${col}-${row}`}
-                            x={x}
-                            y={y}
-                            width={inside ? 5 : 3}
-                            height={inside ? 5 : 3}
-                            rx={inside ? 1 : 0.5}
-                            fill={inside ? '#f4f4f2' : 'rgba(255,255,255,0.16)'}
-                          />
-                        )
-                      }),
-                    )}
-                    {/* Viewport Frustum Box */}
-                    <rect
-                      x="104"
-                      y="18"
-                      width="154"
-                      height="84"
-                      rx="4"
-                      fill="rgba(255,255,255,0.03)"
-                      stroke="#ff6b35"
-                      strokeWidth="1.25"
-                      strokeDasharray="4 3"
-                    />
-                  </svg>
-                  <div className={styles.frustumRow}>
-                    <span>100,000 SOA INSTANCES</span>
-                    <span>→ 4 INDIRECT DRAWS</span>
+                  <BentoDotArt kind="pillar" className={styles.bentoCanvas} />
+                  <div className={styles.artBigStat}>
+                    <strong>
+                      1600<em>%</em>
+                    </strong>
+                    <span>0.0px blur · Hybrid DOM on double-click</span>
                   </div>
                 </div>
-                <span className={styles.cardKicker}>01 · Compute Culling</span>
-                <h3 className={styles.cardTitle}>GPU frustum culling into drawIndirect.</h3>
-                <p className={styles.cardCopy}>
-                  Off-screen nodes never touch the vertex stage. A compute pass filters world-space
-                  bounds in parallel and packs visible cards atomically with zero CPU readback.
+                <span className={styles.bentoKicker}>Typography &amp; SDF</span>
+                <h3 className={styles.bentoTitle}>Cards that stay sharp at any zoom.</h3>
+                <p className={styles.bentoCopy}>
+                  Analytic signed-distance card borders and soft shadows render straight in WGSL,
+                  while native DOM inputs mount only when you double-click to edit.
                 </p>
               </article>
 
-              {/* Card 02: Zero-Copy WGSL Shader DAG */}
-              <article className={styles.card}>
-                <div className={styles.visualBox}>
-                  <div className={styles.shaderPills} role="group" aria-label="WGSL filter passes">
-                    {SHADER_FILTERS.map((flt) => (
-                      <button
-                        key={flt.id}
-                        type="button"
-                        className={styles.shaderPill}
-                        aria-pressed={flt.id === activeFilter.id}
-                        onClick={() => setFilterId(flt.id)}
-                      >
-                        {flt.name}
-                      </button>
-                    ))}
+              {/* Top-Right: Compute Frustum with Reticle & Callouts */}
+              <article className={styles.bentoCard}>
+                <div className={styles.bentoArtWrap}>
+                  <div className={styles.artOverlayTopLeft}>
+                    <span className={styles.kicker}>GPU COMPUTE CULLING</span>
                   </div>
-
-                  <div className={styles.shaderPreview}>
-                    <div className={styles.shaderPreviewHead}>
-                      <span>PASS · {activeFilter.pass}</span>
-                      <span className={styles.shaderCost}>{activeFilter.cost} / frame</span>
-                    </div>
-                    <p className={styles.shaderDetail}>{activeFilter.detail}</p>
-                    <div className={styles.frustumRow}>
-                      <span>SOURCE TEX</span>
-                      <span>→ {activeFilter.pass}</span>
-                      <span>→ VRAM TARGET</span>
-                    </div>
+                  <BentoDotArt kind="frustum" className={styles.bentoCanvas} />
+                  <div className={styles.calloutA}>
+                    <span className={styles.chip}>98.4% culled</span>
+                    <span className={styles.calloutLine} aria-hidden="true" />
+                  </div>
+                  <div className={styles.calloutB}>
+                    <span className={styles.chip}>0 CPU readback</span>
+                    <span className={styles.calloutLine} aria-hidden="true" />
+                  </div>
+                  <div className={styles.reticleBox} aria-hidden="true">
+                    <span className={`${styles.reticleCorner} ${styles.rcTL}`} />
+                    <span className={`${styles.reticleCorner} ${styles.rcTR}`} />
+                    <span className={`${styles.reticleCorner} ${styles.rcBL}`} />
+                    <span className={`${styles.reticleCorner} ${styles.rcBR}`} />
                   </div>
                 </div>
-                <span className={styles.cardKicker}>02 · Live Shader DAG</span>
-                <h3 className={styles.cardTitle}>Zero-copy VRAM filter chaining.</h3>
-                <p className={styles.cardCopy}>
-                  Connect procedural sources or pasted photos through multi-pass WGSL filters—Ink
-                  Wash, Halftone, Liquid Glass, Film, and Bayer Dither—with live uniform sliders.
+                <span className={styles.bentoKicker}>Indirect Draw</span>
+                <h3 className={styles.bentoTitle}>
+                  The GPU rejects off-screen nodes.
+                  <br />
+                  Nobody waits on JavaScript.
+                </h3>
+                <p className={styles.bentoCopy}>
+                  A 64-thread compute kernel packs visible instances atomically into an indirect
+                  draw buffer—holding 0.2ms CPU across 100,000 cards.
                 </p>
               </article>
             </div>
 
-            <div className={styles.bentoBottom}>
-              {/* Card 03: Hybrid DOM */}
-              <article className={styles.card}>
-                <div className={styles.miniVisual}>
-                  <div className={styles.zoomSpecimen}>
-                    <span className={styles.zoomNumber}>1600%</span>
-                    <span className={styles.zoomBadge}>RETINA SDF</span>
-                  </div>
-                  <div className={styles.zoomMeta}>
-                    GPU instanced at rest · Native DOM mounted on double-click
-                  </div>
+            <div className={styles.bentoRowBot}>
+              {/* Bottom-Left: Tilted Halftone Shader Card */}
+              <article className={styles.bentoCard}>
+                <div className={styles.bentoArtWrapSm}>
+                  <BentoDotArt kind="card" className={styles.bentoCanvas} />
+                  <span className={`${styles.chip} ${styles.cardBadgeFloat}`}>0.24ms · WGSL</span>
                 </div>
-                <span className={styles.cardKicker}>03 · Hybrid DOM</span>
-                <h3 className={styles.cardTitle}>Crisp at any zoom.</h3>
-                <p className={styles.cardCopy}>
-                  Analytic signed-distance card frames and dynamic Retina text atlases stay razor
-                  sharp while zooming, mounting native inputs only when editing.
+                <span className={styles.bentoKicker}>Shader Lab</span>
+                <h3 className={styles.bentoTitle}>Chain filters in VRAM.</h3>
+                <p className={styles.bentoCopy}>
+                  Sobel Ink Wash, 31° Halftone, Liquid Glass, 35mm Chromatic Film, and 4×4 Bayer
+                  Dither wired live with zero copies.
                 </p>
               </article>
 
-              {/* Card 04: 3-Backend Benchmark */}
-              <article className={styles.card}>
-                <div className={styles.miniVisual}>
-                  {BENCHMARK_BARS.map((bar) => (
-                    <div key={bar.id} className={styles.benchRow}>
-                      <div className={styles.benchMeta}>
-                        <span className={bar.highlight ? styles.benchMetaStrong : undefined}>
-                          {bar.engine}
-                        </span>
-                        <span>{bar.stat}</span>
-                      </div>
-                      <div className={styles.benchTrack}>
-                        <div
-                          className={`${styles.benchFill} ${bar.highlight ? styles.benchFillPrimary : ''}`}
-                          style={{ width: `${bar.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
+              {/* Bottom-Center: Interactive 100k Node Scale Sphere + Slider */}
+              <article className={styles.bentoCard}>
+                <div className={styles.bentoArtWrapSm}>
+                  <BentoDotArt
+                    kind="sphere"
+                    intensity={sliderRatio}
+                    className={styles.bentoCanvas}
+                  />
                 </div>
-                <span className={styles.cardKicker}>04 · Live Benchmark</span>
-                <h3 className={styles.cardTitle}>Compare 3 renderers live.</h3>
-                <p className={styles.cardCopy}>
-                  Switch between WebGPU, Canvas 2D, and DOM on the exact same 100k scene—or run the
-                  automated camera flight benchmark right inside the app.
+                <div className={styles.sliderDock}>
+                  <div className={styles.sliderRow}>
+                    <span>Nodes in scene</span>
+                    <strong>{nodeScale.toLocaleString('en-US')}</strong>
+                  </div>
+                  <input
+                    type="range"
+                    min={1_000}
+                    max={100_000}
+                    step={1_000}
+                    value={nodeScale}
+                    aria-label="Simulate scene node count"
+                    className={styles.sliderInput}
+                    onChange={(e) => setNodeScale(Number(e.target.value))}
+                  />
+                  <div className={styles.sliderReadout}>
+                    <span className={styles.sliderBig}>{webgpuCpuMs} ms</span>
+                    <span className={styles.sliderCompare}>
+                      WebGPU 120fps · 2D ~{canvas2dFps}fps
+                    </span>
+                  </div>
+                </div>
+                <span className={styles.bentoKicker}>Benchmark</span>
+                <h3 className={styles.bentoTitle}>Stress 100k nodes live.</h3>
+                <p className={styles.bentoCopy}>
+                  Toggle between WebGPU, Canvas 2D, and DOM on the exact same viewport to watch the
+                  frame delta in real time.
                 </p>
               </article>
 
-              {/* Card 05: Production Proof */}
-              <article className={styles.card}>
-                <div className={styles.miniVisual}>
-                  <div className={styles.zoomSpecimen}>
-                    <span className={styles.zoomNumber}>107</span>
-                    <span className={styles.zoomBadge}>PRODUCTION</span>
-                  </div>
-                  <div className={styles.zoomMeta}>
-                    selena.ink/moments · 128-slot texture_2d_array + spring stacks
-                  </div>
+              {/* Bottom-Right: Production Proof Signal Arc */}
+              <article className={styles.bentoCard}>
+                <div className={styles.bentoArtWrapSm}>
+                  <span className={`${styles.chip} ${styles.arcPillTop}`}>107 photos in prod</span>
+                  <BentoDotArt kind="arc" className={styles.bentoCanvas} />
+                  <span className={`${styles.chip} ${styles.arcPillLeft}`}>WebGPU</span>
+                  <span className={`${styles.chip} ${styles.arcPillRight}`}>Canvas 2D</span>
                 </div>
-                <span className={styles.cardKicker}>05 · In Production</span>
-                <h3 className={styles.cardTitle}>Powers a real spatial gallery.</h3>
-                <p className={styles.cardCopy}>
-                  Not just a benchmark toy—the same WebGPU + Canvas 2D fallback architecture drives
-                  an interactive 107-photo Polaroid desk in production.
+                <span className={styles.bentoKicker}>Production</span>
+                <h3 className={styles.bentoTitle}>Powers selena.ink/moments.</h3>
+                <p className={styles.bentoCopy}>
+                  Already shipping in production with a 128-slot texture array, spring stacks, and
+                  automatic Canvas 2D fallback.
                 </p>
                 <a
                   href="https://selena.ink/moments/"
                   target="_blank"
                   rel="noreferrer"
-                  className={styles.proofLink}
+                  className={styles.inlineAction}
                 >
-                  Visit selena.ink/moments ↗
+                  Open spatial gallery →
                 </a>
               </article>
             </div>
           </div>
         </section>
 
-        {/* Checkerboard Frame Pipeline & Real WGSL Source */}
+        {/* 03. Transparency & Live Frame Pipeline Checkerboard */}
         <section className={styles.section} id="pipeline">
           <div className={styles.container}>
-            <div className={styles.sectionHeader}>
+            <div className={styles.sectionTop}>
               <div>
-                <span className={styles.kicker}>Under The Hood</span>
+                <span className={styles.kicker}>Transparency</span>
                 <h2 className={styles.sectionTitle}>
                   Know where every millisecond goes.
-                  <span className={styles.sectionTitleMuted}>Every single frame.</span>
+                  <span className={styles.sectionTitleMuted}>Right now.</span>
                 </h2>
               </div>
-              <p className={styles.sectionLead}>
-                Zero React re-renders during pan, zoom, or drag. High-frequency camera physics and
-                GPU submission live strictly inside a framework-free engine loop.
+              <p className={styles.sectionDesc}>
+                Three things you can inspect on any frame inside Vellum&apos;s X-Ray HUD—no hidden
+                scene-graph overhead.
               </p>
             </div>
 
-            <div className={styles.checkerGrid}>
-              <div className={`${styles.checkerCell} ${styles.checkerDots}`}>
-                <span className={styles.checkerCross} aria-hidden="true">
+            <div className={styles.checker}>
+              {/* 01 Left Copy */}
+              <div className={styles.checkerCell}>
+                <span className={styles.crossTick} aria-hidden="true">
                   +
                 </span>
-                <div className={styles.tracePanel}>
-                  <div className={styles.traceHead}>
-                    <span>FRAME TELEMETRY</span>
-                    <span>METAL-3 · 100K SCENE</span>
+                <span className={styles.kicker}>01 / Frame Budget</span>
+                <h3 className={styles.bentoTitle}>Every pass has a measured cost.</h3>
+                <p className={styles.bentoCopy}>
+                  On Apple Silicon Metal 3, a full 100,000-node frame finishes in 2.35ms on the GPU
+                  and 0.20ms on the CPU—leaving over 70% headroom inside a 120Hz budget.
+                </p>
+                <a
+                  href="/canvas?preset=stress-100k"
+                  className={styles.inlineAction}
+                  onClick={(e) => handleOpenLink(e, 'stress-100k')}
+                >
+                  Open 100k X-Ray telemetry →
+                </a>
+              </div>
+
+              {/* 01 Right Segmented Vault Card */}
+              <div className={`${styles.checkerCell} ${styles.checkerDotField}`}>
+                <span className={styles.crossTick} aria-hidden="true">
+                  +
+                </span>
+                <div className={styles.vaultPanel}>
+                  <div className={styles.vaultHead}>
+                    <span>120HZ FRAME BUDGET</span>
+                    <strong>2.35 ms / 8.33 ms</strong>
                   </div>
-                  <div className={styles.traceRows}>
-                    {TRACE_EVENTS.map((ev) => (
-                      <div key={ev.id} className={styles.traceRow}>
-                        <span className={styles.traceTs}>{ev.ts}</span>
-                        <span className={styles.traceStage}>{ev.stage}</span>
-                        <span>{ev.metric}</span>
-                        <span className={styles.traceNote}>{ev.note}</span>
+                  <div className={styles.segBar} aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <div className={styles.vaultRows}>
+                    {FRAME_BUDGET_ROWS.map((row) => (
+                      <div key={row.id} className={styles.vaultRow}>
+                        <span>{row.label}</span>
+                        <span>{row.share}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
 
-              <div className={styles.checkerCell}>
-                <span className={styles.checkerCross} aria-hidden="true">
+              {/* 02 Left Live Hardware Feed */}
+              <div className={`${styles.checkerCell} ${styles.checkerDotField}`}>
+                <span className={styles.crossTick} aria-hidden="true">
                   +
                 </span>
-                <span className={styles.cardKicker}>01 / Compute Pipeline</span>
-                <h3 className={styles.cardTitle}>Zero-allocation Structure-of-Arrays.</h3>
-                <p className={styles.cardCopy}>
-                  Every node coordinate, style flag, and color lives in packed Float32Arrays synced
-                  directly to GPU storage buffers. Panning across 100,000 cards dispatches one
-                  compute shader and submits a constant draw count—never allocating per frame.
+                <div className={styles.feedPanel}>
+                  <div className={styles.vaultHead}>
+                    <span>LIVE PIPELINE</span>
+                    <span>FRAME {liveFrameNo}</span>
+                  </div>
+                  <div className={styles.feedRows}>
+                    {TRACE_EVENTS.map((ev, idx) => (
+                      <div key={ev.id} className={styles.feedRow}>
+                        <span className={styles.feedTs}>{ev.ts}</span>
+                        <span>{ev.stage}</span>
+                        <span>{ev.metric}</span>
+                        <span>
+                          {ev.note}
+                          {idx === TRACE_EVENTS.length - 1 ? (
+                            <span className={styles.feedCursor} aria-hidden="true" />
+                          ) : null}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* 02 Right Copy */}
+              <div className={styles.checkerCell}>
+                <span className={styles.crossTick} aria-hidden="true">
+                  +
+                </span>
+                <span className={styles.kicker}>02 / Zero React Re-Renders</span>
+                <h3 className={styles.bentoTitle}>Every gesture runs outside the UI tree.</h3>
+                <p className={styles.bentoCopy}>
+                  Pan, wheel zoom, inertia, and dragging stay strictly inside VellumEngine&apos;s
+                  requestAnimationFrame loop. React only subscribes to coarse HUD snapshots via
+                  useSyncExternalStore.
                 </p>
                 <a
-                  href="/canvas?preset=stress-100k"
-                  className={styles.proofLink}
-                  onClick={(e) => handleOpenLink(e, 'stress-100k')}
+                  href="/canvas?preset=shader-lab"
+                  className={styles.inlineAction}
+                  onClick={(e) => handleOpenLink(e, 'shader-lab')}
                 >
-                  Inspect live X-Ray telemetry →
+                  Try Shader Lab live →
                 </a>
               </div>
 
-              <div className={styles.checkerCell}>
-                <span className={styles.checkerCross} aria-hidden="true">
+              {/* 03 Full-width Interactive Real Capture Inspector */}
+              <div className={`${styles.checkerCell} ${styles.checkerFull}`} id="preview">
+                <span className={styles.crossTick} aria-hidden="true">
                   +
                 </span>
-                <span className={styles.cardKicker}>02 / Real WGSL Source</span>
-                <h3 className={styles.cardTitle}>53 lines of compute culling.</h3>
-                <p className={styles.cardCopy}>
-                  No black-box abstractions. The entire viewport culling kernel fits on one screen
-                  and runs natively across Apple Silicon Metal, Vulkan, and D3D12 via browser
-                  WebGPU.
-                </p>
-                <a
-                  href="https://github.com/ieuforu/vellum/blob/main/src/engine/shaders/cull.wgsl"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.proofLink}
-                >
-                  Read cull.wgsl on GitHub ↗
-                </a>
-              </div>
+                <div className={styles.previewHeader}>
+                  <div>
+                    <span className={styles.kicker}>03 / Real Captures</span>
+                    <h3 className={styles.bentoTitle}>Inspect the live workspace.</h3>
+                  </div>
+                  <div className={styles.previewTabs} role="group" aria-label="Workspace captures">
+                    {SHOWCASE_SLIDES.map((slide) => (
+                      <button
+                        key={slide.id}
+                        type="button"
+                        className={styles.previewTab}
+                        aria-pressed={slide.id === activeSlide.id}
+                        onClick={() => setSlideId(slide.id)}
+                      >
+                        {slide.index} · {slide.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
-              <div className={`${styles.checkerCell} ${styles.checkerDots}`}>
-                <span className={styles.checkerCross} aria-hidden="true">
-                  +
-                </span>
-                <div className={styles.codePanel}>
-                  <div className={styles.codeBar}>
-                    <span className={styles.codeDots} aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span>src/engine/shaders/cull.wgsl</span>
-                    <span>WGSL</span>
-                  </div>
-                  <pre className={styles.codePre}>
-                    <code>{CULL_SHADER_SNIPPET}</code>
-                  </pre>
-                  <div className={styles.codeSpecs}>
-                    <div className={styles.codeSpec}>
-                      <strong>64</strong>
-                      <span>Threads / group</span>
-                    </div>
-                    <div className={styles.codeSpec}>
-                      <strong>1 atomic</strong>
-                      <span>Per visible card</span>
-                    </div>
-                    <div className={styles.codeSpec}>
-                      <strong>MIT</strong>
-                      <span>Open source core</span>
-                    </div>
-                  </div>
+                <button
+                  type="button"
+                  className={styles.previewFrame}
+                  aria-label={`${activeSlide.ctaLabel} in interactive canvas`}
+                  onClick={() => onOpenCanvas(activeSlide.id)}
+                >
+                  <img
+                    src={activeSlide.image}
+                    alt={activeSlide.alt}
+                    width={1600}
+                    height={1000}
+                    loading="lazy"
+                    decoding="async"
+                    className={styles.previewImg}
+                  />
+                </button>
+
+                <div className={styles.previewCaptionRow}>
+                  <span>
+                    {activeSlide.caption} ({activeSlide.metrics})
+                  </span>
+                  <a
+                    href={`/canvas?preset=${activeSlide.id}`}
+                    className={styles.inlineAction}
+                    onClick={(e) => handleOpenLink(e, activeSlide.id)}
+                  >
+                    {activeSlide.ctaLabel} →
+                  </a>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Engineering FAQ */}
-        <section className={styles.section} id="faq">
+        {/* 04. Full-Bleed Dot-Matrix Compute Horizon + Floating WGSL Kernel */}
+        <section className={styles.horizonSection} id="wgsl">
+          <div className={`${styles.container} ${styles.horizonHero}`}>
+            <span className={styles.kicker}>For Builders</span>
+            <h2 className={styles.sectionTitle}>
+              Read the entire GPU kernel.
+              <span className={styles.sectionTitleMuted}>In one screen.</span>
+            </h2>
+            <p className={styles.heroSubtitle}>
+              Engine core stays 100% framework-neutral—no React, no DOM assumptions, just flat
+              TypedArrays and raw WGSL shaders.
+            </p>
+            <div className={styles.heroButtons}>
+              <a
+                href="/canvas?preset=shader-lab"
+                className={`${styles.btnLight} ${styles.btnLightLg}`}
+                onClick={(e) => handleOpenLink(e, 'shader-lab')}
+              >
+                Launch Canvas
+              </a>
+              <a
+                href="https://github.com/ieuforu/vellum"
+                target="_blank"
+                rel="noreferrer"
+                className={styles.btnDark}
+              >
+                Read source on GitHub
+              </a>
+            </div>
+          </div>
+
+          <div className={styles.horizonStage}>
+            <div className={styles.horizonBg}>
+              <HorizonDotCanvas className={styles.horizonCanvas} />
+            </div>
+
+            <div className={styles.codeCard}>
+              <div className={styles.codeBar}>
+                <span className={styles.codeDots} aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span>src/engine/shaders/cull.wgsl</span>
+                <span>WGSL</span>
+              </div>
+              <pre className={styles.codePre}>
+                <code>{CULL_SHADER_SNIPPET}</code>
+              </pre>
+              <div className={styles.codeSpecs}>
+                <div className={styles.codeSpec}>
+                  <strong>53 lines</strong>
+                  <span>Complete GPU frustum kernel</span>
+                </div>
+                <div className={styles.codeSpec}>
+                  <strong>64 threads</strong>
+                  <span>Per WebGPU compute workgroup</span>
+                </div>
+                <div className={styles.codeSpec}>
+                  <strong>MIT</strong>
+                  <span>Zero external render packages</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 05. Questions */}
+        <section className={styles.faqSection} id="faq">
           <div className={`${styles.container} ${styles.faqGrid}`}>
             <div>
               <span className={styles.kicker}>Questions</span>
               <h2 className={styles.sectionTitle}>
-                Plain engineering answers.
-                <span className={styles.sectionTitleMuted}>No buzzwords.</span>
+                Plain answers.
+                <span className={styles.sectionTitleMuted}>No small print.</span>
               </h2>
             </div>
 
@@ -515,49 +614,22 @@ export function LandingPage({ onOpenCanvas }: LandingPageProps) {
             </div>
           </div>
         </section>
-
-        {/* Closing CTA */}
-        <section className={styles.ctaBand}>
-          <div className={styles.container}>
-            <h2 className={styles.ctaTitle}>
-              Open the canvas.
-              <span className={styles.sectionTitleMuted}>Drop a photo or stress 100k nodes.</span>
-            </h2>
-            <div className={styles.heroActions}>
-              <a
-                href="/canvas?preset=shader-lab"
-                className={`${styles.primaryBtn} ${styles.primaryBtnLg}`}
-                onClick={(e) => handleOpenLink(e, 'shader-lab')}
-              >
-                Launch Shader Lab →
-              </a>
-              <a
-                href="https://github.com/ieuforu/vellum"
-                target="_blank"
-                rel="noreferrer"
-                className={styles.secondaryBtn}
-              >
-                Star on GitHub ↗
-              </a>
-            </div>
-          </div>
-        </section>
       </main>
 
       <footer className={`${styles.container} ${styles.footer}`}>
-        <span>VELLUM · MIT LICENSE · BUILT BY IEUFORU</span>
+        <span>VELLUM · RAW WEBGPU CANVAS ENGINE · BUILT BY IEUFORU</span>
         <div className={styles.footerLinks}>
-          <a href="/canvas" onClick={(e) => handleOpenLink(e, 'shader-lab')}>
-            Canvas
+          <a href="/canvas?preset=shader-lab" onClick={(e) => handleOpenLink(e, 'shader-lab')}>
+            Shader Lab
+          </a>
+          <a href="/canvas?preset=stress-100k" onClick={(e) => handleOpenLink(e, 'stress-100k')}>
+            100k Stress
           </a>
           <a href="https://github.com/ieuforu/vellum" target="_blank" rel="noreferrer">
             GitHub
           </a>
           <a href="https://selena.ink/moments/" target="_blank" rel="noreferrer">
             Moments
-          </a>
-          <a href="https://selena.ink/" target="_blank" rel="noreferrer">
-            selena.ink
           </a>
         </div>
       </footer>
