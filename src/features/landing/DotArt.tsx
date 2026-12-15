@@ -54,8 +54,12 @@ export function HeroSculptureCanvas({ className }: CanvasArtProps) {
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       w = Math.max(1, Math.floor(rect.width))
       h = Math.max(1, Math.floor(rect.height))
-      canvas.width = Math.floor(w * dpr)
-      canvas.height = Math.floor(h * dpr)
+      const nextW = Math.floor(w * dpr)
+      const nextH = Math.floor(h * dpr)
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW
+        canvas.height = nextH
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
@@ -227,9 +231,13 @@ export function HeroSculptureCanvas({ className }: CanvasArtProps) {
       ptrY = ((e.clientY - rect.top) / rect.height - 0.5) * 2
     }
 
+    let resizeRaf = 0
     const ro = new ResizeObserver(() => {
-      resize()
-      draw(performance.now())
+      window.cancelAnimationFrame(resizeRaf)
+      resizeRaf = window.requestAnimationFrame(() => {
+        resize()
+        draw(performance.now())
+      })
     })
     ro.observe(canvas)
 
@@ -255,6 +263,7 @@ export function HeroSculptureCanvas({ className }: CanvasArtProps) {
 
     return () => {
       window.cancelAnimationFrame(raf)
+      window.cancelAnimationFrame(resizeRaf)
       window.removeEventListener('pointermove', onMove)
       ro.disconnect()
       io.disconnect()
@@ -289,8 +298,12 @@ export function BentoDotArt({ kind, intensity = 0.65, className }: BentoDotArtPr
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       const w = Math.max(1, Math.floor(rect.width))
       const h = Math.max(1, Math.floor(rect.height))
-      canvas.width = Math.floor(w * dpr)
-      canvas.height = Math.floor(h * dpr)
+      const nextW = Math.floor(w * dpr)
+      const nextH = Math.floor(h * dpr)
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW
+        canvas.height = nextH
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
 
@@ -405,10 +418,17 @@ export function BentoDotArt({ kind, intensity = 0.65, className }: BentoDotArtPr
       }
     }
 
-    const ro = new ResizeObserver(draw)
+    let resizeRaf = 0
+    const ro = new ResizeObserver(() => {
+      window.cancelAnimationFrame(resizeRaf)
+      resizeRaf = window.requestAnimationFrame(draw)
+    })
     ro.observe(canvas)
     draw()
-    return () => ro.disconnect()
+    return () => {
+      window.cancelAnimationFrame(resizeRaf)
+      ro.disconnect()
+    }
   }, [kind, intensity])
 
   return <canvas ref={ref} className={className} aria-hidden="true" />
@@ -432,8 +452,12 @@ export function HorizonDotCanvas({ className }: CanvasArtProps) {
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       const w = Math.max(1, Math.floor(rect.width))
       const h = Math.max(1, Math.floor(rect.height))
-      canvas.width = Math.floor(w * dpr)
-      canvas.height = Math.floor(h * dpr)
+      const nextW = Math.floor(w * dpr)
+      const nextH = Math.floor(h * dpr)
+      if (canvas.width !== nextW || canvas.height !== nextH) {
+        canvas.width = nextW
+        canvas.height = nextH
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
 
@@ -506,10 +530,17 @@ export function HorizonDotCanvas({ className }: CanvasArtProps) {
       }
     }
 
-    const ro = new ResizeObserver(draw)
+    let resizeRaf = 0
+    const ro = new ResizeObserver(() => {
+      window.cancelAnimationFrame(resizeRaf)
+      resizeRaf = window.requestAnimationFrame(draw)
+    })
     ro.observe(canvas)
     draw()
-    return () => ro.disconnect()
+    return () => {
+      window.cancelAnimationFrame(resizeRaf)
+      ro.disconnect()
+    }
   }, [])
 
   return <canvas ref={ref} className={className} aria-hidden="true" />
