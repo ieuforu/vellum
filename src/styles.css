@@ -159,9 +159,14 @@
     margin: 0;
     min-inline-size: 320px;
     line-height: 1.5;
-    overflow: hidden;
+    overflow-x: clip;
+    overflow-y: auto;
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+
+  body:has([data-vellum-studio]) {
+    overflow: hidden;
   }
 
   #root {

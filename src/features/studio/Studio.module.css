@@ -60,6 +60,14 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--color-foreground);
+  text-decoration: none;
+  transition: opacity 0.16s ease;
+}
+
+@media (hover: hover) {
+  .brand:hover {
+    opacity: 0.76;
+  }
 }
 
 .brandMark {

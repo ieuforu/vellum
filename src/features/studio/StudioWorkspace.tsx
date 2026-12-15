@@ -37,7 +37,12 @@ function getEngine(): VellumEngine {
   return singletonEngine
 }
 
-export function StudioWorkspace() {
+interface StudioWorkspaceProps {
+  initialPreset?: PresetId | null
+  onGoHome?: () => void
+}
+
+export function StudioWorkspace({ initialPreset = null, onGoHome }: StudioWorkspaceProps = {}) {
   const engine = getEngine()
   const snapshot = useSyncExternalStore(engine.subscribe, engine.getSnapshot, engine.getSnapshot)
   const stageRef = useRef<HTMLDivElement | null>(null)
@@ -52,8 +57,12 @@ export function StudioWorkspace() {
   useEffect(() => {
     const stage = stageRef.current
     if (!stage) return
-    return engine.mount(stage)
-  }, [engine])
+    const unmount = engine.mount(stage)
+    if (initialPreset && engine.getSnapshot().preset !== initialPreset) {
+      engine.setPreset(initialPreset)
+    }
+    return unmount
+  }, [engine, initialPreset])
 
   useEffect(() => {
     engine.attachMinimap(snapshot.showMinimap ? minimapRef.current : null)
@@ -126,6 +135,7 @@ export function StudioWorkspace() {
   return (
     <main
       className={styles.workspace}
+      data-vellum-studio=""
       onDragEnter={(e) => {
         if (!e.dataTransfer.types.includes('Files')) return
         e.preventDefault()
@@ -210,10 +220,21 @@ export function StudioWorkspace() {
       {/* Top-Left: Brand + Active Backend + Scene Scale Presets */}
       <header className={styles.hudTopLeft}>
         <div className={styles.glassPill}>
-          <span className={styles.brand}>
+          <a
+            href="/"
+            className={styles.brand}
+            title="Back to Vellum overview"
+            onClick={(e) => {
+              if (!onGoHome || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                return
+              }
+              e.preventDefault()
+              onGoHome()
+            }}
+          >
             <span className={styles.brandMark} aria-hidden="true" />
             Vellum
-          </span>
+          </a>
           <span className={styles.statusBadge} title={snapshot.telemetry.webgpuStatus}>
             <span className={`${styles.dot} ${dotClass}`} aria-hidden="true" />
             {snapshot.backend === 'webgpu'
